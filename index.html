@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+  <!--
+TW Event 活動輸入工具
+版本：v1.0
+日期：2026-03-31
+說明：從 acg-tool clone，欄位對齊 TW_EVENT_2025_DETAIL Sheet
+-->
+
+<meta name="tw-event-tool-version" content="v1.0">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>TW Event 活動輸入</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a0f'/%3E%3Crect x='1' y='1' width='30' height='30' rx='5' fill='none' stroke='%2306b6d4' stroke-width='1.5'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-weight='900' font-size='16' fill='%2306b6d4'%3ETW%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Crect width='180' height='180' rx='36' fill='%230a0a0f'/%3E%3Crect x='4' y='4' width='172' height='172' rx='32' fill='none' stroke='%2306b6d4' stroke-width='6'/%3E%3Ctext x='90' y='118' text-anchor='middle' font-family='monospace' font-weight='900' font-size='90' fill='%2306b6d4'%3ETW%3C/text%3E%3C/svg%3E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TW Event 輸入">
+<meta name="mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f; --surface: #12121a; --card: #1a1a26; --border: #2a2a40;
+  --accent: #7c3aed; --accent2: #06b6d4; --text: #e2e8f0; --muted: #64748b;
+  --success: #10b981; --error: #ef4444; --warn: #f59e0b;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Zen Kaku Gothic New', sans-serif;
+  background: var(--bg); color: var(--text);
+  min-height: 100vh; padding: 20px 14px 80px;
+}
+body::before {
+  content: ''; position: fixed; inset: 0;
+  background: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(124,58,237,0.12), transparent),
+              radial-gradient(ellipse 60% 40% at 80% 80%, rgba(6,182,212,0.07), transparent);
+  pointer-events: none; z-index: 0;
+}
+.container { max-width: 720px; margin: 0 auto; position: relative; z-index: 1; }
+header { text-align: center; margin-bottom: 24px; padding-top: 10px; }
+.logo-tag {
+  display: inline-block; font-family: 'Share Tech Mono', monospace;
+  font-size: 10px; color: var(--accent2); letter-spacing: 4px;
+  border: 1px solid var(--accent2); padding: 3px 10px; margin-bottom: 12px; opacity: 0.8;
+}
+h1 {
+  font-size: clamp(22px, 5vw, 36px); font-weight: 900;
+  background: linear-gradient(135deg, #fff 0%, var(--accent2) 50%, var(--accent) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  margin-bottom: 5px;
+}
+.subtitle { color: var(--muted); font-size: 12px; font-family: 'Share Tech Mono', monospace; }
+.sheet-link {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; font-family: 'Share Tech Mono', monospace;
+  color: var(--accent2); text-decoration: none; opacity: 0.7; margin-top: 6px;
+}
+.input-section {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 18px; margin-bottom: 16px;
+}
+.tab-bar { display: flex; gap: 8px; margin-bottom: 16px; }
+.tab {
+  flex: 1; padding: 9px 10px; border-radius: 8px; font-size: 13px; font-weight: 700;
+  cursor: pointer; border: 1px solid var(--border); background: transparent;
+  color: var(--muted); transition: all 0.2s;
+}
+.tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+textarea.main-input {
+  width: 100%; min-height: 140px; resize: vertical;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 12px; color: var(--text);
+  font-size: 15px; line-height: 1.7; outline: none;
+  font-family: 'Zen Kaku Gothic New', sans-serif; -webkit-appearance: none;
+}
+textarea.main-input:focus { border-color: var(--accent); }
+.drop-zone {
+  border: 2px dashed var(--border); border-radius: 12px;
+  padding: 40px 20px; text-align: center; cursor: pointer;
+  transition: all 0.2s; position: relative;
+}
+.drop-zone:hover, .drop-zone.dragover { border-color: var(--accent); background: rgba(124,58,237,0.05); }
+.drop-zone input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.drop-icon { font-size: 36px; margin-bottom: 8px; }
+.drop-text { color: var(--muted); font-size: 14px; }
+.drop-text strong { color: var(--accent2); }
+#preview-img { max-width: 100%; max-height: 180px; border-radius: 8px; margin-top: 12px; display: none; }
+.parse-btn {
+  width: 100%; padding: 15px; margin-top: 14px;
+  background: linear-gradient(135deg, var(--accent), #5b21b6);
+  border: none; border-radius: 12px; color: #fff;
+  font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 16px; font-weight: 900;
+  cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.parse-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.status-bar {
+  display: none; align-items: center; gap: 10px;
+  padding: 12px 14px; border-radius: 9px; font-size: 14px; margin-top: 12px;
+}
+.status-bar.show { display: flex; }
+.status-bar.loading { background: rgba(6,182,212,0.1); border: 1px solid rgba(6,182,212,0.3); color: var(--accent2); }
+.status-bar.success { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: var(--success); }
+.status-bar.error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: var(--error); }
+.status-bar.warn { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); color: var(--warn); }
+.spinner {
+  width: 15px; height: 15px; border: 2px solid currentColor;
+  border-top-color: transparent; border-radius: 50%;
+  animation: spin 0.8s linear infinite; flex-shrink: 0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.events-section { display: none; margin-top: 18px; }
+.events-section.show { display: block; }
+.events-header {
+  font-size: 11px; font-family: 'Share Tech Mono', monospace;
+  color: var(--accent2); letter-spacing: 2px; margin-bottom: 12px;
+}
+.event-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px; margin-bottom: 12px;
+}
+.event-card.duplicate { border-color: var(--warn); }
+.duplicate-badge {
+  display: none; font-size: 11px; font-family: 'Share Tech Mono', monospace;
+  background: rgba(245,158,11,0.15); color: var(--warn);
+  border: 1px solid var(--warn); border-radius: 20px;
+  padding: 2px 10px; margin-bottom: 10px;
+}
+.event-card.duplicate .duplicate-badge { display: inline-block; }
+.event-card-header {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+}
+.event-num {
+  font-size: 11px; font-family: 'Share Tech Mono', monospace;
+  color: var(--accent); background: rgba(124,58,237,0.12); padding: 2px 10px; border-radius: 20px;
+}
+.event-remove {
+  background: transparent; border: 1px solid var(--border);
+  color: var(--muted); border-radius: 6px; padding: 5px 12px;
+  font-size: 12px; cursor: pointer;
+}
+.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media (max-width: 480px) { .field-grid { grid-template-columns: 1fr; } }
+.field-item {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+}
+.field-item.full { grid-column: 1 / -1; }
+.field-label { font-size: 10px; color: var(--muted); font-family: 'Share Tech Mono', monospace; margin-bottom: 4px; }
+.field-value input, .field-value select {
+  width: 100%; background: transparent; border: none;
+  border-bottom: 1px solid var(--border); padding: 3px 0; color: var(--text);
+  font-size: 15px; font-family: 'Zen Kaku Gothic New', sans-serif; outline: none;
+  -webkit-appearance: none; border-radius: 0;
+}
+.field-value input:focus, .field-value select:focus { border-bottom-color: var(--accent); }
+.field-value select { background: var(--surface); }
+.field-value select option { background: var(--card); }
+.submit-all-btn {
+  width: 100%; padding: 15px; margin-top: 4px;
+  background: linear-gradient(135deg, var(--success), #059669);
+  border: none; border-radius: 12px; color: #fff;
+  font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 15px; font-weight: 900;
+  cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.submit-all-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.success-preview {
+  display: none; background: var(--card); border: 1px solid var(--success);
+  border-radius: 12px; padding: 16px; margin-top: 14px;
+}
+.success-preview.show { display: block; }
+.success-preview-title {
+  font-size: 11px; font-family: 'Share Tech Mono', monospace; color: var(--success); margin-bottom: 12px;
+}
+.success-item {
+  background: var(--surface); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px;
+  font-size: 13px; display: flex; align-items: flex-start; gap: 10px;
+}
+.success-icon { color: var(--success); flex-shrink: 0; }
+.success-info { flex: 1; }
+.success-title { font-weight: 700; margin-bottom: 2px; }
+.success-meta { font-size: 11px; color: var(--muted); font-family: 'Share Tech Mono', monospace; }
+.history-section { margin-top: 22px; }
+.history-title { font-size: 11px; font-family: 'Share Tech Mono', monospace; color: var(--muted); margin-bottom: 10px; letter-spacing: 2px; }
+.history-item {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 8px; padding: 11px 13px; margin-bottom: 6px;
+  display: flex; align-items: center; gap: 10px;
+}
+.h-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); flex-shrink: 0; }
+.h-dot.err { background: var(--error); }
+.h-name { font-size: 13px; font-weight: 700; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.h-time { font-size: 11px; color: var(--muted); font-family: 'Share Tech Mono', monospace; flex-shrink: 0; }
+/* Webhook config */
+.config-section {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 18px; margin-bottom: 16px;
+}
+.config-section summary {
+  font-size: 12px; font-family: 'Share Tech Mono', monospace;
+  color: var(--muted); cursor: pointer; letter-spacing: 1px;
+}
+.config-input {
+  width: 100%; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 12px; color: var(--text);
+  font-size: 13px; font-family: 'Share Tech Mono', monospace; outline: none;
+  margin-top: 10px;
+}
+.config-input:focus { border-color: var(--accent); }
+.config-hint { font-size: 11px; color: var(--muted); margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <div class="logo-tag">TW EVENT TRACKER</div>
+  <h1>TW Event 活動小幫手</h1>
+  <p class="subtitle">// 文字或圖片 → AI 解析 → Google Sheet</p>
+  <a class="sheet-link" href="https://docs.google.com/spreadsheets/d/1lMsj7C-IG3v679awAs-W8Gy6XQ6Qy3UqO_R9-0GwdPQ/edit?gid=485628937#gid=485628937" target="_blank">📊 開啟 Google Sheet ↗</a>
+</header>
+
+<div class="config-section">
+  <details id="config-details">
+    <summary>⚙ WEBHOOK 設定</summary>
+    <input class="config-input" id="webhook-url" type="text" placeholder="貼上 Google Apps Script Web App URL…"
+      value="https://script.google.com/macros/s/AKfycbzJIC-I-y3fBlqVNLh3s_UzblAzkTtMswW9fU2SQeUj4wMMHTH66ELJyli1ApwB7c3K9g/exec">
+    <div class="config-hint">部署 Apps Script 後，將 Web App URL 貼在這裡。設定會存在瀏覽器中。</div>
+  </details>
+</div>
+
+<div class="input-section">
+  <div class="tab-bar">
+    <button class="tab active" onclick="switchTab('text',this)">📝 貼上文字</button>
+    <button class="tab" onclick="switchTab('image',this)">🖼 上傳圖片</button>
+    <button class="tab" onclick="switchTab('url',this)">🌐 貼活動網址</button>
+  </div>
+  <div class="tab-content active" id="tab-text">
+    <textarea class="main-input" id="text-input" placeholder="貼上活動資訊文字…&#10;可包含多個活動，AI 會自動分開解析"></textarea>
+  </div>
+  <div class="tab-content" id="tab-image">
+    <div class="drop-zone" id="drop-zone">
+      <input type="file" id="file-input" accept="image/*" onchange="handleFile(this.files[0])">
+      <div class="drop-icon">📎</div>
+      <div class="drop-text">點擊或拖曳圖片至此<br><strong>支援截圖、活動海報</strong></div>
+      <img id="preview-img" src="" alt="預覽">
+    </div>
+  </div>
+  <div class="tab-content" id="tab-url">
+    <textarea class="main-input" id="url-input" placeholder="貼上活動網址…&#10;支援多行，每一行都會自動抓取資料"></textarea>
+  </div>
+  <button class="parse-btn" id="parse-btn" onclick="parseEvents()"><span>✨</span> AI 解析活動資訊</button>
+  <div class="status-bar" id="status-bar">
+    <div class="spinner" id="spinner" style="display:none"></div>
+    <span id="status-text"></span>
+  </div>
+</div>
+
+<div class="events-section" id="events-section">
+  <div class="events-header" id="events-header"></div>
+  <div id="events-list"></div>
+  <button class="submit-all-btn" id="submit-btn" onclick="submitAll()">✅ 確認全部寫入 Google Sheet</button>
+  <div class="status-bar" id="submit-status"></div>
+  <div class="success-preview" id="success-preview">
+    <div class="success-preview-title">// 已寫入以下活動</div>
+    <div id="success-list"></div>
+  </div>
+</div>
+
+<div class="history-section" id="history-section" style="display:none">
+  <div class="history-title">// 本次已錄入</div>
+  <div id="history-list"></div>
+</div>
+</div>
+
+<script>
+const WORKER_URL = 'https://patient-snowflake-50b3acg.ionachen.workers.dev/';
+
+// 欄位定義：key = 送到 Sheet 的欄位名，對齊 TW_EVENT_2025_DETAIL
+const FIELDS = [
+  { key: 'event',      label: 'EVENT',      full: true,  type: 'text' },
+  { key: 'country',    label: 'COUNTRY',    full: false, type: 'select', options: ['Taiwan','Hong Kong','Japan','South Korea','Thailand','USA','Other'] },
+  { key: 'venue',      label: 'VENUE',      full: false, type: 'text' },
+  { key: 'start_date', label: 'START DATE', full: false, type: 'text' },
+  { key: 'end_date',   label: 'END DATE',   full: false, type: 'text' },
+  { key: 'url',        label: 'URL',        full: true,  type: 'text' },
+];
+
+const SYSTEM_PROMPT = `你是一個活動資訊解析助手。從使用者提供的文字或圖片中，找出所有活動，每個活動單獨解析。
+
+重要規則：
+- 只回傳 JSON 陣列，不要有任何其他文字、說明、markdown 格式或 backtick
+- country 填寫國家英文名稱，例如 "Taiwan"、"Hong Kong"、"Japan"、"South Korea"、"Thailand"、"USA"
+- 日期格式必須是 YYYY/MM/DD
+- venue 填寫活動地點（場館或城市）
+- url 填寫活動官網或報名連結
+
+欄位：event, country, venue, start_date, end_date, url
+
+範例：[{"event":"活動名稱","country":"Taiwan","venue":"台北南港展覽館","start_date":"2026/03/20","end_date":"2026/05/17","url":"https://example.com"}]`;
+
+// Webhook URL persistence
+const webhookInput = document.getElementById('webhook-url');
+const savedWebhook = localStorage.getItem('tw_event_webhook');
+if (savedWebhook) webhookInput.value = savedWebhook;
+webhookInput.addEventListener('input', () => {
+  localStorage.setItem('tw_event_webhook', webhookInput.value.trim());
+});
+
+// Tabs
+function switchTab(tab, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+}
+
+// Image
+let imageBase64 = null, imageMimeType = 'image/jpeg';
+function handleFile(file) {
+  if (!file) return;
+  imageMimeType = file.type || 'image/jpeg';
+  const reader = new FileReader();
+  reader.onload = e => {
+    imageBase64 = e.target.result.split(',')[1];
+    const img = document.getElementById('preview-img');
+    img.src = e.target.result; img.style.display = 'block';
+    document.querySelector('.drop-text').style.display = 'none';
+    document.querySelector('.drop-icon').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+const dz = document.getElementById('drop-zone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+dz.addEventListener('drop', e => {
+  e.preventDefault(); dz.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) handleFile(file);
+});
+
+// Status
+function setStatus(id, type, msg, spin = false) {
+  const bar = document.getElementById(id);
+  if (!bar) return;
+  bar.className = 'status-bar show ' + type;
+  if (id === 'status-bar') {
+    document.getElementById('spinner').style.display = spin ? 'block' : 'none';
+    document.getElementById('status-text').textContent = msg;
+  } else {
+    bar.innerHTML = (spin ? '<div class="spinner"></div>' : '') + `<span>${msg}</span>`;
+  }
+}
+
+// Duplicate detection
+function getKnownTitles() {
+  try { return JSON.parse(localStorage.getItem('tw_event_known_titles') || '[]'); }
+  catch { return []; }
+}
+function addKnownTitle(t) {
+  const titles = getKnownTitles();
+  if (!titles.includes(t)) {
+    titles.push(t);
+    localStorage.setItem('tw_event_known_titles', JSON.stringify(titles));
+  }
+}
+function isDuplicate(t) {
+  return getKnownTitles().some(k => k.toLowerCase().trim() === t.toLowerCase().trim());
+}
+
+// Parse
+async function parseEvents() {
+  const activeTab = document.querySelector('.tab.active').textContent;
+  const isImage = activeTab.includes('圖片');
+  const isUrl = activeTab.includes('網址');
+
+  const textInput = document.getElementById('text-input').value.trim();
+  const urlInput = document.getElementById('url-input') ? document.getElementById('url-input').value.trim() : '';
+
+  if (!isImage && !isUrl && !textInput) {
+    setStatus('status-bar', 'error', '⚠ 請輸入活動文字');
+    return;
+  }
+  if (isImage && !imageBase64) {
+    setStatus('status-bar', 'error', '⚠ 請上傳圖片');
+    return;
+  }
+  if (isUrl && !urlInput) {
+    setStatus('status-bar', 'error', '⚠ 請輸入活動網址');
+    return;
+  }
+
+  const btn = document.getElementById('parse-btn');
+  btn.disabled = true;
+  setStatus('status-bar', 'loading', 'AI 解析中…', true);
+  document.getElementById('events-section').classList.remove('show');
+  document.getElementById('success-preview').classList.remove('show');
+
+  const requestBody = {
+    model: 'claude-sonnet-4-5',
+    max_tokens: 2000,
+    system: SYSTEM_PROMPT
+  };
+
+  if (isUrl) {
+    const urls = urlInput.split('\n').map(u => u.trim()).filter(Boolean);
+    requestBody.sourceType = 'url';
+    requestBody.urls = urls;
+    requestBody.messages = [{
+      role: 'user',
+      content: '請解析以下網址中所有活動資訊：\n\n' + urls.join('\n')
+    }];
+  } else if (isImage) {
+    requestBody.messages = [{
+      role: 'user',
+      content: [
+        { type: 'image', source: { type: 'base64', media_type: imageMimeType, data: imageBase64 } },
+        { type: 'text', text: '請解析這張圖片中所有活動資訊' }
+      ]
+    }];
+  } else {
+    requestBody.messages = [{
+      role: 'user',
+      content: '請解析以下文字中所有活動資訊：\n\n' + textInput
+    }];
+  }
+
+  try {
+    const resp = await fetch(WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(requestBody)
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error?.message || 'API 錯誤：' + JSON.stringify(data));
+    if (!data.content || !data.content[0]) throw new Error('API 回傳格式錯誤：' + JSON.stringify(data));
+
+    const rawText = data.content[0].text.trim();
+    console.log('AI rawText >>>', rawText);
+    const arrMatch = rawText.match(/\[[\s\S]*\]/);
+    if (!arrMatch) throw new Error('AI 未回傳 JSON 陣列，請再試一次');
+    const events = JSON.parse(arrMatch[0]);
+
+    if (!Array.isArray(events) || events.length === 0) throw new Error('未找到活動資訊');
+
+    const dupCount = events.filter(e => isDuplicate(e.event || '')).length;
+    renderEvents(events);
+    setStatus(
+      'status-bar',
+      dupCount > 0 ? 'warn' : 'success',
+      `✅ 解析完成，找到 ${events.length} 個活動` + (dupCount > 0 ? `（⚠ ${dupCount} 個可能重複）` : '')
+    );
+    document.getElementById('events-section').classList.add('show');
+    document.getElementById('events-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (err) {
+    setStatus('status-bar', 'error', '❌ ' + err.message);
+  } finally {
+    btn.disabled = false;
+    document.getElementById('spinner').style.display = 'none';
+  }
+}
+
+// Render
+function renderEvents(events) {
+  document.getElementById('events-header').textContent =
+    `// 解析結果 — ${events.length} 個活動，請確認後寫入`;
+  const list = document.getElementById('events-list');
+  list.innerHTML = '';
+  events.forEach((ev, i) => {
+    const title = ev.event || '';
+    const dup = title && isDuplicate(title);
+    const card = document.createElement('div');
+    card.className = 'event-card' + (dup ? ' duplicate' : '');
+    card.dataset.index = i;
+    let fieldsHtml = '<div class="field-grid">';
+    FIELDS.forEach(f => {
+      const rawVal = ev[f.key] || '';
+      const val = String(rawVal).replace(/"/g, '&quot;');
+      const fc = f.full ? ' full' : '';
+      const input = f.type === 'select'
+        ? `<select id="ev${i}_${f.key}">${
+            f.options.map(o => `<option value="${o}"${val===o?' selected':''}>${o}</option>`).join('')
+          }</select>`
+        : `<input type="text" id="ev${i}_${f.key}" value="${val}">`;
+      fieldsHtml +=
+        `<div class="field-item${fc}">
+           <div class="field-label">${f.label}</div>
+           <div class="field-value">${input}</div>
+         </div>`;
+    });
+    fieldsHtml += '</div>';
+    card.innerHTML = `
+      <div class="event-card-header">
+        <span class="event-num">活動 ${i + 1}</span>
+        <button class="event-remove" onclick="this.closest('.event-card').remove(); updateHeader();">✕ 移除</button>
+      </div>
+      <div class="duplicate-badge">⚠ 可能重複（已存在相似標題）</div>
+      ${fieldsHtml}`;
+    list.appendChild(card);
+  });
+}
+
+function updateHeader() {
+  const n = document.querySelectorAll('.event-card').length;
+  document.getElementById('events-header').textContent =
+    `// 解析結果 — ${n} 個活動，請確認後寫入`;
+  if (n === 0) document.getElementById('events-section').classList.remove('show');
+}
+
+function getEventData(card) {
+  const i = card.dataset.index;
+  const d = {};
+  FIELDS.forEach(f => {
+    const el = document.getElementById(`ev${i}_${f.key}`);
+    d[f.key] = el ? el.value.trim() : '';
+  });
+  return d;
+}
+
+// Submit
+async function submitAll() {
+  const webhookUrl = document.getElementById('webhook-url').value.trim();
+  if (!webhookUrl) {
+    setStatus('submit-status', 'error', '⚠ 請先在上方填入 Webhook URL');
+    document.getElementById('config-details').setAttribute('open', '');
+    return;
+  }
+
+  const cards = document.querySelectorAll('.event-card');
+  if (cards.length === 0) return;
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.textContent = '⏳ 寫入中…';
+  setStatus('submit-status', 'loading', `正在寫入 ${cards.length} 筆資料…`, true);
+
+  const successItems = [];
+  let success = 0, fail = 0;
+
+  for (const card of cards) {
+    const data = getEventData(card);
+    try {
+      await fetch(webhookUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      addKnownTitle(data.event);
+      addHistory(data.event || '(未命名)', true);
+      successItems.push(data);
+      success++;
+    } catch (e) {
+      addHistory(data.event || '(未命名)', false);
+      fail++;
+    }
+  }
+
+  setStatus(
+    'submit-status',
+    fail === 0 ? 'success' : 'error',
+    fail === 0
+      ? `✅ 成功寫入 ${success} 筆！`
+      : `⚠ ${success} 筆成功，${fail} 筆失敗`
+  );
+
+  if (successItems.length > 0) {
+    document.getElementById('success-list').innerHTML =
+      successItems.map(d => `
+        <div class="success-item">
+          <span class="success-icon">✅</span>
+          <div class="success-info">
+            <div class="success-title">${d.event || '(未命名)'}</div>
+            <div class="success-meta">${
+              [d.country, d.start_date, d.venue]
+                .filter(Boolean)
+                .join(' · ')
+            }</div>
+          </div>
+        </div>`).join('');
+    document.getElementById('success-preview').classList.add('show');
+  }
+
+  btn.textContent = '✅ 寫入完成';
+  setTimeout(() => {
+    document.getElementById('events-section').classList.remove('show');
+    document.getElementById('text-input').value = '';
+    if (document.getElementById('url-input')) document.getElementById('url-input').value = '';
+    imageBase64 = null;
+    const img = document.getElementById('preview-img');
+    img.style.display = 'none';
+    document.querySelector('.drop-text').style.display = '';
+    document.querySelector('.drop-icon').style.display = '';
+    btn.disabled = false;
+    btn.textContent = '✅ 確認全部寫入 Google Sheet';
+  }, 4000);
+}
+
+function addHistory(name, ok) {
+  document.getElementById('history-section').style.display = 'block';
+  const item = document.createElement('div');
+  item.className = 'history-item';
+  item.innerHTML =
+    `<div class="h-dot${ok ? '' : ' err'}"></div>
+     <div class="h-name">${name}</div>
+     <div class="h-time">${new Date().toLocaleTimeString('zh-TW')}</div>`;
+  document.getElementById('history-list').prepend(item);
+}
+</script>
+</body>
+</html>
